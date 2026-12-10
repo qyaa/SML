@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pembahasan EAS Statistical Machine Learning</title>
+<meta name="claude:search" content="Halaman pembahasan soal ujian akhir Statistical Machine Learning untuk praktikum, berisi jawaban langkah demi langkah soal neural network, CNN, RNN, dan time series forecasting. Ada kalkulator neuron, simulasi konvolusi yang bisa diklik, kalkulator per sampel, dan latihan soal. Tampilan biru navy dan kuning, mirip lembar pembahasan asisten dosen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --ink:#1B2544; --muted:#56627E; --line:#DCE3EF;
+  --navy:#233D80; --blue:#157EC1; --yellow:#F5B700; --yel-tint:#FFF3D1; --navy-tint:#E9EFFA;
+  --green:#0E8A4F; --green-tint:#E2F5EA; --red:#C2412A; --red-tint:#FCE9E4; --code:#1B2545; --code-ink:#E6ECF8;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1530; --surface:#162045; --ink:#E7ECF8; --muted:#A6B2CD; --line:#2B3866;
+    --navy:#9DB8FF; --blue:#6CB8F0; --yellow:#F6C94A; --yel-tint:#3A3218; --navy-tint:#1D2A57;
+    --green:#4FCB8A; --green-tint:#143A2A; --red:#F08A73; --red-tint:#3F1F19; --code:#0B1126; --code-ink:#DCE5F7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1530; --surface:#162045; --ink:#E7ECF8; --muted:#A6B2CD; --line:#2B3866;
+  --navy:#9DB8FF; --blue:#6CB8F0; --yellow:#F6C94A; --yel-tint:#3A3218; --navy-tint:#1D2A57;
+  --green:#4FCB8A; --green-tint:#143A2A; --red:#F08A73; --red-tint:#3F1F19; --code:#0B1126; --code-ink:#DCE5F7;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 16px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}}
+header.hero{max-width:1180px;margin:0 auto;padding:48px 20px 28px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em;color:var(--navy);font-weight:800;max-width:18ch}
+.hero p{max-width:66ch;color:var(--muted);margin:0 0 10px}
+.map{margin-top:22px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px}
+nav.side{position:sticky;top:16px;align-self:start;padding-top:8px;font-size:15px}
+nav.side h3{font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:600}
+nav.side a{display:block;text-decoration:none;color:var(--ink);padding:5px 10px;border-radius:8px;border-left:3px solid transparent}
+nav.side a:hover{background:var(--navy-tint)}
+nav.side a.on{border-left-color:var(--yellow);background:var(--navy-tint);font-weight:600}
+@media (max-width:960px){
+  nav.side{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+  nav.side h3{display:none} nav.side a{border-left:0;border:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+}
+main{min-width:0;padding-bottom:80px}
+.paket{margin:8px 0 6px;padding-top:26px}
+.paket h2{font-size:28px;margin:0 0 4px;color:var(--navy);letter-spacing:-.01em}
+.paket p{margin:0;color:var(--muted)}
+section.soal{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin:22px 0}
+@media (max-width:600px){section.soal{padding:20px 16px;border-radius:14px}}
+.soal-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-bottom:12px}
+.soal-head h3{margin:0;font-size:23px;color:var(--ink);letter-spacing:-.01em}
+.pill{font-size:13.5px;padding:2px 10px;border-radius:999px;background:var(--navy-tint);color:var(--navy);font-weight:600}
+.pill.y{background:var(--yel-tint);color:var(--ink)}
+.q{border-left:4px solid var(--navy);background:var(--navy-tint);padding:12px 16px;border-radius:0 10px 10px 0;margin:6px 0 18px;font-size:16px}
+.q ol{margin:6px 0 0;padding-left:20px}
+h4{font-size:18.5px;margin:24px 0 8px;color:var(--navy)}
+.short{background:var(--yel-tint);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.short b.t{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin:16px 0;font-size:16px}
+.note b.t{color:var(--blue)}
+.warn{background:var(--red-tint);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:16px}
+.ok{background:var(--green-tint);border-radius:12px;padding:12px 16px;margin:14px 0}
+.calc{font-family:var(--mono);font-size:14.5px;background:var(--navy-tint);border-radius:10px;padding:12px 14px;overflow-x:auto;line-height:1.75;white-space:pre}
+.calc .hl{color:var(--green);font-weight:600}
+pre.code{font-family:var(--mono);font-size:14px;background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;line-height:1.6;margin:10px 0}
+pre.code .c{color:#8FD19E}
+details{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--surface)}
+summary{cursor:pointer;padding:11px 16px;font-weight:600;color:var(--navy);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:20px;color:var(--yellow);font-weight:800}
+details[open] summary::before{content:"−"}
+details .in{padding:0 16px 14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps>li{counter-increment:s;position:relative;padding:4px 0 10px 44px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:4px;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#1B2544;font-weight:800;display:grid;place-items:center;font-size:15px}
+.fig{margin:14px 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto}
+.cap{font-size:14px;color:var(--muted);margin-top:4px}
+.tool{border:2px solid var(--yellow);border-radius:14px;padding:16px;margin:16px 0;background:var(--surface)}
+.tool h5{margin:0 0 10px;font-size:16.5px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+label.f{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:3px}
+input[type=number],select,input[type=text]{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:96px}
+select{width:auto}
+button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:9px;padding:8px 14px;background:var(--navy);color:var(--surface);cursor:pointer}
+:root[data-theme="dark"] button{color:#0E1530}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button{color:#0E1530}}
+button.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+button[aria-pressed="true"]{background:var(--yellow);color:#1B2544}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.out{margin-top:12px}
+.grid{display:inline-grid;gap:3px;margin:4px}
+.cell{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--navy-tint);font-family:var(--mono);font-size:15px;color:var(--ink);border:2px solid transparent}
+.cell.p{background:var(--yel-tint);border-color:var(--yellow)}
+button.cell{padding:0;font-weight:600;background:var(--surface);border:2px solid var(--line);color:var(--ink)}
+button.cell.sel{background:var(--yellow);border-color:var(--yellow);color:#1B2544}
+.mats{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.mats .lab{font-size:14px;color:var(--muted);margin:0 4px}
+.tbl-wrap{overflow-x:auto;margin:8px 0}
+.err{color:var(--red);font-size:14px;margin-top:4px;min-height:1em}
+.big{font-size:26px;font-weight:800;color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two>*{min-width:0}
+.card .calc{white-space:pre-wrap}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card b.t{display:block;color:var(--navy);margin-bottom:2px}
+.quiz li{margin-bottom:16px}
+.res{font-size:15px;margin-top:4px}
+.res.good{color:var(--green)} .res.bad{color:var(--red)}
+.theme-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>EAS Statistical Machine Learning</h1>
+   <div class="map">
+    <table>
+      <thead><tr><th>Topik</th><th>Materi praktikum</th><th>Genap 2024/2025</th><th>Gasal 2025/2026</th></tr></thead>
+      <tbody>
+        <tr><td>Neuron dan fungsi aktivasi</td><td>Week 9</td><td>Soal 1</td><td>Soal 1</td></tr>
+        <tr><td>Feed-forward, loss, sigmoid</td><td>Week 9–10</td><td>Soal 2</td><td>Soal 2</td></tr>
+        <tr><td>CNN: konvolusi, pooling, flatten</td><td>Week 12</td><td>Soal 3</td><td>Soal 3</td></tr>
+        <tr><td>RNN, LSTM, GRU</td><td>Week 13–14</td><td>Soal 4</td><td>Soal 4</td></tr>
+        <tr><td>Machine learning untuk time series</td><td>Week 14</td><td>Soal 5</td><td>Soal 5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="side" aria-label="Daftar soal">
+  <h3>Genap 2024/2025</h3>
+  <a href="#a1">A1 Satu neuron ReLU</a>
+  <a href="#a2">A2 Hitung feed-forward</a>
+  <a href="#a3">A3 Konvolusi 6×6</a>
+  <a href="#a4">A4 Arsitektur RNN</a>
+  <a href="#a5">A5 Time series</a>
+  <h3>Gasal 2025/2026</h3>
+  <a href="#b1">B1 Kenapa butuh aktivasi</a>
+  <a href="#b2">B2 Jaringan 3-4-3-2-1</a>
+  <a href="#b3">B3 Konvolusi RGB</a>
+  <a href="#b4">B4 Tiga jenis RNN</a>
+  <a href="#b5">B5 Time series</a>
+  <h3>Lainnya</h3>
+  <a href="#latihan">Latihan soal</a>
+</nav>
+
+<main>
+<!-- ======================= PAKET A ======================= -->
+<div class="paket" id="paket-a">
+  <h2>Paket A: EAS Genap 2024/2025</h2>
+  <p>Senin, 23 Juni 2025. Lima soal, masing-masing 20 poin.</p>
+</div>
+
+<section class="soal" id="a1">
+  <div class="soal-head"><h3>Soal A1: Satu neuron dengan ReLU</h3><span class="pill">20 poin</span><span class="pill y">Week 9</span></div>
+  <div class="q">Satu neuron menerima input X<sub>1</sub> dan X<sub>2</sub> dengan bobot w<sub>1</sub>, w<sub>2</sub>, dan bias b. Fungsi aktivasinya ReLU.
+    <ol type="a"><li>Jelaskan proses komputasi di neuron, sebelum dan sesudah fungsi aktivasi.</li><li>Uraikan tujuan memakai ReLU.</li><li>Gambarkan skema arsitekturnya.</li></ol></div>
+
+  <h4>a. Proses komputasi</h4>
+  <p>Di dalam satu neuron selalu ada dua langkah, sama persis dengan yang ada di slide Arsitektur Feed-forward Week 9: hitung <b>net</b> dulu, baru hitung <b>out</b>.</p>
+  <ol class="steps">
+    <li><b>Hitung net (sebelum aktivasi).</b> Setiap input dikali bobotnya, semua hasilnya dijumlah, lalu ditambah bias.
+      <div class="calc">net = w₁·X₁ + w₂·X₂ + b</div>
+      Bobot menunjukkan seberapa besar pengaruh tiap input. Bias berfungsi mirip intersep di regresi: menggeser hasil supaya neuron tidak dipaksa lewat titik nol.</li>
+    <li><b>Hitung out (sesudah aktivasi).</b> Nilai net dimasukkan ke ReLU.
+      <div class="calc">out = ReLU(net) = max(0, net)</div>
+      Artinya kalau net negatif hasilnya jadi 0, kalau positif diteruskan apa adanya. Nilai out inilah yang dikirim ke layer berikutnya, atau jadi prediksi kalau neuron ini ada di output layer.</li>
+  </ol>
+
+  <div class="tool" id="neuron-tool">
+    <h5>Coba sendiri: ubah angkanya, lihat net dan out-nya</h5>
+    <div class="row">
+      <label class="f">X₁<input type="number" step="0.1" id="nx1" value="2"></label>
+      <label class="f">X₂<input type="number" step="0.1" id="nx2" value="1"></label>
+      <label class="f">w₁<input type="number" step="0.1" id="nw1" value="0.5"></label>
+      <label class="f">w₂<input type="number" step="0.1" id="nw2" value="-1"></label>
+      <label class="f">b<input type="number" step="0.1" id="nb" value="0.2"></label>
+    </div>
+    <div class="out calc" id="nout"></div>
+    <div class="cap">Coba ganti b jadi −0,5. Net-nya negatif, jadi ReLU mengubahnya jadi 0.</div>
+  </div>
+
+  <h4>b. Tujuan memakai ReLU</h4>
+  <div class="short"><b class="t">Inti jawaban</b>ReLU memberi sifat <b>nonlinier</b> supaya jaringan bisa belajar pola yang tidak lurus. Hitungannya sederhana (cuma max(0, net)), dan untuk net positif turunannya selalu 1, jadi gradien tidak cepat mengecil saat backpropagation.</div>
+  <ul>
+    <li><b>Menangkap pola nonlinier.</b> Tanpa fungsi aktivasi, berapa pun layer yang ditumpuk, hasilnya tetap kombinasi linear biasa. Ini dibahas lebih detail di soal B1.</li>
+    <li><b>Ringan dihitung.</b> Tidak ada eksponen seperti sigmoid atau tanh.</li>
+    <li><b>Gradien tidak mudah hilang.</b> Turunan sigmoid maksimal 0,25, sedangkan turunan ReLU untuk net &gt; 0 adalah 1. Makanya di Week 9 disebutkan hidden layer umumnya memakai ReLU atau Leaky ReLU.</li>
+  </ul>
+  <div class="note"><b class="t">Catatan asdos:</b> ReLU juga punya kelemahan. Kalau net sebuah neuron selalu negatif, out-nya selalu 0 dan neuron itu berhenti belajar (sering disebut neuron "mati"). Leaky ReLU dipakai untuk mengatasinya karena bagian negatifnya tidak dipotong jadi 0, cuma dikecilkan.</div>
+
+  <h4>c. Skema arsitektur</h4>
+  <div class="fig" id="fig-neuron"></div>
+  <div class="cap">Cukup gambar seperti ini di lembar jawaban: input, bobot di tiap panah, bias, penjumlahan (net), ReLU, lalu out.</div>
+</section>
+
+<section class="soal" id="a2">
+  <div class="soal-head"><h3>Soal A2: Hitung prediksi feed-forward</h3><span class="pill">20 poin</span><span class="pill y">Week 9–10</span></div>
+  <div class="q">Input X<sub>1</sub>, X<sub>2</sub> → layer 1 (n1, n2, n3) → layer 2 (n4, n5) → layer 3 (n6) → output. Semua neuron memakai ReLU, loss-nya MSE. Bias per layer: b<sub>1</sub> = 0,1; b<sub>2</sub> = −0,3; b<sub>3</sub> = 0,2.<br>
+    Layer 1: (w<sub>11</sub>, w<sub>12</sub>, w<sub>13</sub>, w<sub>21</sub>, w<sub>22</sub>, w<sub>23</sub>) = (0,5; −0,2; 0,8; −0,6; 0,3; 0,1)<br>
+    Layer 2: (w<sub>1-4</sub>, w<sub>1-5</sub>, w<sub>2-4</sub>, w<sub>2-5</sub>, w<sub>3-4</sub>, w<sub>3-5</sub>) = (0,1; 0,3; −0,2; −0,1; 0,1; 0,7)<br>
+    Layer 3: (w<sub>4-6</sub>, w<sub>5-6</sub>) = (0,5; 0,3)
+    <ol type="a"><li>Hitung prediksi untuk X<sub>1</sub> = 2 dan X<sub>2</sub> = 3.</li><li>Model ini lebih cocok untuk regresi atau klasifikasi?</li></ol></div>
+
+  <div class="warn">Di soal tertulis "X<sub>1</sub> = 2 dan X<sub>1</sub> = 3". Itu salah ketik, maksudnya X<sub>2</sub> = 3. Tulis asumsi ini di lembar jawaban supaya penilai tahu.</div>
+
+  <h4>a. Hitung maju layer demi layer</h4>
+  <p>Cara baca bobot: w<sub>12</sub> artinya dari X<sub>1</sub> ke n2, dan w<sub>3-5</sub> artinya dari n3 ke n5. Di setiap neuron, langkahnya selalu net dulu lalu out = ReLU(net).</p>
+  <div class="fig" id="fig-ffnn"></div>
+  <ol class="steps">
+    <li><b>Layer 1</b> (bias 0,1)
+      <div class="calc">net(n1) = 0,5(2) + (−0,6)(3) + 0,1 = −0,7  →  out(n1) = ReLU(−0,7) = 0
+net(n2) = −0,2(2) + 0,3(3) + 0,1 = 0,6   →  out(n2) = 0,6
+net(n3) = 0,8(2) + 0,1(3) + 0,1 = 2,0    →  out(n3) = 2,0</div></li>
+    <li><b>Layer 2</b> (bias −0,3), inputnya out dari layer 1
+      <div class="calc">net(n4) = 0,1(0) + (−0,2)(0,6) + 0,1(2,0) − 0,3 = −0,22  →  out(n4) = 0
+net(n5) = 0,3(0) + (−0,1)(0,6) + 0,7(2,0) − 0,3 = 1,04   →  out(n5) = 1,04</div></li>
+    <li><b>Layer 3 / output</b> (bias 0,2)
+      <div class="calc">net(n6) = 0,5(0) + 0,3(1,04) + 0,2 = 0,512  →  out(n6) = ReLU(0,512) = <span class="hl">0,512</span></div></li>
+  </ol>
+  <div class="short"><b class="t">Inti jawaban</b>Prediksi model untuk X<sub>1</sub> = 2 dan X<sub>2</sub> = 3 adalah <b>0,512</b>.</div>
+  <div class="note"><b class="t">Catatan asdos:</b> n1 dan n4 bernilai 0 karena net-nya negatif. Akibatnya bobot yang keluar dari n1 dan n4 tidak ikut menyumbang ke hasil akhir untuk input ini. Jangan lupa: yang dikirim ke layer berikutnya adalah <b>out</b>, bukan net. Ini kesalahan yang paling sering muncul.</div>
+
+  <h4>b. Regresi atau klasifikasi?</h4>
+  <div class="short"><b class="t">Inti jawaban</b>Lebih tepat untuk <b>regresi</b>. Output layer cuma 1 node dengan ReLU, jadi hasilnya bilangan real ≥ 0 (bukan peluang 0–1). Loss-nya juga MSE, yang di Week 9 dipakai untuk regresi.</div>
+  <ul>
+    <li>Kalau untuk klasifikasi biner, output layer harus 1 node <b>sigmoid</b> (atau 2 node softmax) dengan loss <b>cross-entropy</b>, supaya keluarannya berupa peluang.</li>
+    <li>ReLU di output membuat prediksi tidak pernah negatif, jadi cocok untuk target yang memang ≥ 0, misalnya harga atau jumlah barang.</li>
+  </ul>
+</section>
+
+<section class="soal" id="a3">
+  <div class="soal-head"><h3>Soal A3: Konvolusi, max pooling, flatten</h3><span class="pill">20 poin</span><span class="pill y">Week 12</span></div>
+  <div class="q">Matriks input A berukuran 6×6 dan kernel K berukuran 3×3 = [[1, 0, −1], [1, 0, −1], [1, 0, −1]].
+    <ol type="a"><li>Hitung konvolusi 2D stride 1 tanpa padding.</li><li>Max pooling 2×2 stride 2 pada hasil (a).</li><li>Flatten hasil (b).</li><li>Kalau padding = 1, berapa dimensi outputnya?</li></ol></div>
+
+  <h4>Ukuran output dulu</h4>
+  <p>Pakai rumus output spasial dari slide Week 12, dengan W = 6, K = 3, P = 0, S = 1:</p>
+  <div class="calc">Out = ⌊(W − K + 2P) / S⌋ + 1 = ⌊(6 − 3 + 0) / 1⌋ + 1 = 4   →  hasil konvolusi 4×4</div>
+  <div class="note"><b class="t">Trik hitung cepat:</b> kernel ini kolom kirinya 1 semua, kolom tengahnya 0, dan kolom kanannya −1. Jadi setiap sel hasil = <b>(jumlah kolom kiri patch) − (jumlah kolom kanan patch)</b>. Kernel seperti ini mendeteksi tepi vertikal, mirip Sobel G<sub>x</sub> yang dibahas di Week 11–12.</div>
+
+  <div class="tool" id="conv-tool">
+    <h5>Klik salah satu sel hasil untuk melihat cara hitungnya</h5>
+    <div class="row" style="margin-bottom:8px">
+      <span style="font-size:15px">Baris 2 kolom 5 matriks A dibaca sebagai:</span>
+      <button class="ghost" id="v-neg" aria-pressed="true">−2</button>
+      <button class="ghost" id="v-pos" aria-pressed="false">2</button>
+    </div>
+    <div class="cap" style="margin-bottom:10px">Di scan soal, angka ini tertutup coretan pulpen. Aku membacanya −2. Kalau ternyata 2, klik tombol "2" dan semua hasil akan menyesuaikan.</div>
+    <div class="mats">
+      <div><div class="lab">Matriks A</div><div class="grid" id="gridA" style="grid-template-columns:repeat(6,40px)"></div></div>
+      <div><div class="lab">Kernel K</div><div class="grid" id="gridK" style="grid-template-columns:repeat(3,40px)"></div></div>
+      <div><div class="lab">Hasil konvolusi (klik)</div><div class="grid" id="gridC" style="grid-template-columns:repeat(4,40px)"></div></div>
+    </div>
+    <div class="calc out" id="conv-explain"></div>
+  </div>
+
+  <h4>a. Hasil konvolusi</h4>
+  <div class="short"><b class="t">Inti jawaban</b><span id="conv-ans"></span></div>
+
+  <h4>b. Max pooling 2×2, stride 2</h4>
+  <p>Hasil 4×4 dibagi jadi empat blok 2×2 yang tidak saling tumpang tindih. Dari tiap blok, ambil angka terbesar.</p>
+  <div class="calc" id="pool-calc"></div>
+
+  <h4>c. Flatten</h4>
+  <div class="calc" id="flat-calc"></div>
+  <div class="note"><b class="t">Catatan asdos:</b> di slide Week 12, contoh flatten [[a, b], [c, d]] dibaca kolom demi kolom jadi [a, c, b, d]. Kalau pakai Flatten di Keras atau numpy, bacanya baris demi baris jadi [a, b, c, d]. Dua-duanya diterima, asal kamu tulis urutan mana yang dipakai dan konsisten.</div>
+
+  <h4>d. Kalau padding = 1</h4>
+  <div class="calc">Out = ⌊(6 − 3 + 2·1) / 1⌋ + 1 = 5 + 1 = <span class="hl">6</span>   →  output 6×6</div>
+  <p>Padding 1 menambah satu baris dan satu kolom berisi 0 di setiap sisi, jadi ukurannya sama dengan input. Tidak perlu menghitung ulang konvolusinya.</p>
+</section>
+
+<section class="soal" id="a4">
+  <div class="soal-head"><h3>Soal A4: Arsitektur RNN</h3><span class="pill">20 poin</span><span class="pill y">Week 13–14</span></div>
+  <div class="q"><ol type="a"><li>Gambar dan jelaskan RNN many-to-many, serta kapan dipakai.</li><li>Gambar dan jelaskan RNN many-to-one, serta kapan dipakai.</li><li>Jelaskan masalah utama vanilla RNN dan solusinya.</li></ol></div>
+
+  <p>Pegangan rumus dari Week 13. Di setiap time step, RNN menghitung hidden state baru dari input sekarang dan hidden state sebelumnya:</p>
+  <div class="calc">hₜ = tanh(xₜ·Wxh + hₜ₋₁·Whh + bh)        ŷ = g(h·Why + by)</div>
+  <p>Bobot W<sub>xh</sub>, W<sub>hh</sub>, dan W<sub>hy</sub> sama di semua time step. Yang berubah cuma isi hidden state-nya.</p>
+
+  <h4>a. Many-to-many</h4>
+  <div class="fig" id="fig-m2m"></div>
+  <div class="short"><b class="t">Inti jawaban</b>Input berupa urutan dan output juga berupa urutan. Versi <b>sama panjang</b> mengeluarkan output di setiap time step. Versi <b>encoder–decoder</b> membaca seluruh input dulu, lalu mengeluarkan urutan output yang panjangnya boleh berbeda.<br>Dipakai saat hasil yang dibutuhkan berupa urutan: label tiap kata (POS tagging, NER), terjemahan mesin, ringkasan teks, atau forecasting beberapa langkah ke depan.</div>
+
+  <h4>b. Many-to-one</h4>
+  <div class="fig" id="fig-m2o"></div>
+  <div class="short"><b class="t">Inti jawaban</b>Input berupa urutan, tapi output hanya satu, diambil dari hidden state terakhir h<sub>T</sub>. Hidden state sebelumnya tetap dihitung karena tugasnya membawa informasi x<sub>1</sub>, x<sub>2</sub>, … sampai ke h<sub>T</sub>.<br>Dipakai untuk analisis sentimen ulasan, klasifikasi teks, atau prediksi 1 nilai dari deretan data.</div>
+  <div class="note"><b class="t">Contoh dari Week 13:</b> ulasan dengan 3 time step dibaca sampai h<sub>3</sub>, lalu ŷ = sigmoid(h<sub>3</sub>·W<sub>hy</sub> + b<sub>y</sub>) = 0,3050. Karena 0,3050 &lt; 0,5, prediksinya negatif.</div>
+
+  <h4>c. Masalah vanilla RNN dan solusinya</h4>
+  <div class="short"><b class="t">Inti jawaban</b>Masalah utamanya <b>vanishing gradient</b>: saat backpropagation through time, gradien dikalikan berulang-ulang dengan bobot W<sub>hh</sub> dan turunan tanh yang nilainya di bawah 1, sehingga makin ke awal urutan makin kecil. Akibatnya RNN sulit mengingat informasi jangka panjang. Kebalikannya, kalau perkaliannya lebih dari 1, gradien membesar terus (<b>exploding gradient</b>) dan training jadi tidak stabil.<br>Solusinya: <b>gradient clipping</b> untuk exploding gradient, serta <b>LSTM</b> dan <b>GRU</b> untuk ingatan jangka panjang.</div>
+  <div class="two">
+    <div class="card"><b class="t">LSTM (Week 14)</b>Punya cell state sebagai jalur memori jangka panjang, diatur 3 gate: forget, input, dan output. Memori diperbarui dengan cara dijumlah, jadi gradien tidak gampang hilang.</div>
+    <div class="card"><b class="t">GRU (Week 14)</b>Versi lebih ringkas: tanpa cell state, cukup 2 gate (update dan reset). Parameternya lebih sedikit, jadi training lebih cepat.</div>
+  </div>
+  <div class="note"><b class="t">Angka dari Week 13:</b> dalam satu langkah mundur, delta turun dari sekitar 0,25 jadi sekitar 0,08. Bayangkan kalau mundurnya 20 langkah.</div>
+</section>
+
+<section class="soal" id="a5">
+  <div class="soal-head"><h3>Soal A5: Machine learning untuk time series</h3><span class="pill">20 poin</span><span class="pill y">Week 14</span></div>
+  <div class="q"><ol type="a"><li>Tuliskan 2 cara menulis persamaan model linear untuk data yang punya trend dan seasonality.</li><li>Bisakah k-fold cross validation dipakai untuk time series? Kalau tidak, apa penggantinya?</li><li>Model f(·) dilatih dengan input lag 1, 2, 3, dan 4. Tulis vektor input untuk meramal 1 sampai 5 langkah ke depan. Apa yang terjadi kalau dipakai meramal sampai 100 langkah?</li></ol></div>
+
+  <h4>a. Dua cara menulis model linear tren + musiman</h4>
+  <div class="two">
+    <div class="card"><b class="t">Cara 1: tren + dummy musim</b>Ini time series regression yang ada di Week 14.
+      <div class="calc">Yₜ = β₀ + β₁t + γ₁D₁,ₜ + … + γₛ₋₁Dₛ₋₁,ₜ + εₜ</div>
+      t menangkap tren. D adalah dummy musim (misalnya bulan), dan satu musim dijadikan pembanding, jadi dummy-nya s − 1.</div>
+    <div class="card"><b class="t">Cara 2: tren + Fourier terms</b>Musim dimodelkan dengan pasangan sinus dan cosinus.
+      <div class="calc">Yₜ = β₀ + β₁t + Σₖ [aₖ·sin(2πkt/m) + bₖ·cos(2πkt/m)] + εₜ</div>
+      m adalah panjang satu musim. Cara ini cocok kalau musimnya panjang atau ganda.</div>
+  </div>
+  <div class="note"><b class="t">Catatan asdos:</b> jawaban lain yang juga diterima adalah model aditif (Y = tren + musim + error) dan multiplikatif (Y = tren × musim × error, yang bisa dibuat linear dengan mengambil log). Yang penting kedua komponen, tren dan musim, muncul di persamaan.</div>
+
+  <h4>b. k-fold untuk time series?</h4>
+  <div class="short"><b class="t">Inti jawaban</b><b>Tidak bisa.</b> k-fold mengacak data, sehingga data masa depan ikut dipakai melatih model yang lalu diuji pada data masa lalu. Ini <b>data leakage</b> dan membuat skor kelihatan lebih bagus dari kenyataan. Gantinya pakai <b>time series cross-validation</b>: expanding window (walk-forward) atau sliding/rolling window, misalnya TimeSeriesSplit.</div>
+  <div class="fig" id="fig-cv"></div>
+  <div class="note"><b class="t">Bukti dari praktikum Week 14:</b> MAE Random Forest dengan k-fold acak 143,5, sedangkan dengan TimeSeriesSplit 156,3. k-fold terlalu optimis.</div>
+
+  <h4>c. Vektor input 1–5 langkah ke depan</h4>
+  <p>Ini strategi <b>recursive</b> dari Week 14: satu model satu langkah dipakai berulang, dan hasil ramalan dimasukkan lagi sebagai input. Misalkan data terakhir yang diketahui adalah y<sub>t</sub>.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Langkah</th><th>Vektor input (lag 1, lag 2, lag 3, lag 4)</th><th>Hasil</th></tr></thead>
+    <tbody>
+      <tr><td>h = 1</td><td>(y<sub>t</sub>, y<sub>t−1</sub>, y<sub>t−2</sub>, y<sub>t−3</sub>)</td><td>ŷ<sub>t+1</sub></td></tr>
+      <tr><td>h = 2</td><td>(<b>ŷ<sub>t+1</sub></b>, y<sub>t</sub>, y<sub>t−1</sub>, y<sub>t−2</sub>)</td><td>ŷ<sub>t+2</sub></td></tr>
+      <tr><td>h = 3</td><td>(<b>ŷ<sub>t+2</sub>, ŷ<sub>t+1</sub></b>, y<sub>t</sub>, y<sub>t−1</sub>)</td><td>ŷ<sub>t+3</sub></td></tr>
+      <tr><td>h = 4</td><td>(<b>ŷ<sub>t+3</sub>, ŷ<sub>t+2</sub>, ŷ<sub>t+1</sub></b>, y<sub>t</sub>)</td><td>ŷ<sub>t+4</sub></td></tr>
+      <tr><td>h = 5</td><td>(<b>ŷ<sub>t+4</sub>, ŷ<sub>t+3</sub>, ŷ<sub>t+2</sub>, ŷ<sub>t+1</sub></b>)</td><td>ŷ<sub>t+5</sub></td></tr>
+    </tbody></table></div>
+  <p>Yang dicetak tebal adalah hasil ramalan, bukan data asli. Mulai h = 5, semua inputnya sudah berupa ramalan.</p>
+  <div class="short"><b class="t">Inti jawaban untuk 100 langkah</b>Inputnya 100% hasil ramalan sendiri, sehingga <b>error menumpuk</b> dari langkah ke langkah. Ramalan biasanya makin <b>datar</b> dan mendekati satu nilai konstan, pola tren dan musimnya hilang. Untuk Random Forest masalahnya lebih terasa karena modelnya tidak bisa memprediksi di luar rentang nilai y yang pernah dilihat saat training.</div>
+  <div class="fig" id="fig-recursive"></div>
+</section>
+
+<!-- ======================= PAKET B ======================= -->
+<div class="paket" id="paket-b">
+  <h2>Paket B: EAS Gasal 2025/2026</h2>
+  <p>Jumat, 12 Desember 2025. Skor: soal 1 (10), soal 2 (25), soal 3 (25), soal 4 (15), soal 5 (25).</p>
+</div>
+
+<section class="soal" id="b1">
+  <div class="soal-head"><h3>Soal B1: Komputasi neuron dan pentingnya aktivasi</h3><span class="pill">10 poin</span><span class="pill y">Week 9</span></div>
+  <div class="q"><ol type="a"><li>Jelaskan runtut proses komputasi di dalam neuron.</li><li>Jelaskan kenapa jaringan tidak efektif kalau hanya mengandalkan kombinasi linear tanpa fungsi aktivasi.</li></ol></div>
+  <h4>a. Proses komputasi</h4>
+  <p>Sama dengan soal A1, hanya inputnya bisa lebih dari dua.</p>
+  <ol class="steps">
+    <li><b>Terima input</b> x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub> dari layer sebelumnya (atau dari data).</li>
+    <li><b>Kalikan dengan bobot dan jumlahkan</b>, lalu tambah bias: <span class="calc" style="display:inline-block;padding:2px 8px">net = w₁x₁ + w₂x₂ + … + wₙxₙ + b</span></li>
+    <li><b>Lewatkan ke fungsi aktivasi</b>: out = f(net), misalnya ReLU, sigmoid, atau tanh.</li>
+    <li><b>Kirim out</b> ke neuron di layer berikutnya, atau jadikan prediksi kalau sudah di output layer.</li>
+  </ol>
+
+  <h4>b. Kenapa butuh fungsi aktivasi</h4>
+  <div class="short"><b class="t">Inti jawaban</b>Kombinasi linear dari kombinasi linear tetap linear. Sebanyak apa pun layer yang ditumpuk, tanpa aktivasi jaringan itu sama saja dengan <b>satu</b> persamaan linear (seperti regresi linear), sehingga tidak bisa mempelajari pola nonlinier. Fungsi aktivasi yang membuat jaringan bisa melengkung mengikuti pola data.</div>
+  <p>Contoh dua layer tanpa aktivasi:</p>
+  <div class="calc">layer 1: h = W₁x + b₁
+layer 2: ŷ = W₂h + b₂ = W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂)
+                                            = W·x + b   ← tetap satu garis lurus</div>
+  <div class="tool">
+    <h5>Pakai angka biar kebayang</h5>
+    <p style="margin:0 0 8px">Misalkan W₁ = 2, b₁ = 1, W₂ = 3, b₂ = −1. Dua layer ini sebenarnya cuma ŷ = 6x + 2.</p>
+    <div class="row"><label class="f">x<input type="number" step="0.5" id="lx" value="1.5"></label></div>
+    <div class="calc out" id="lin-out"></div>
+  </div>
+</section>
+
+<section class="soal" id="b2">
+  <div class="soal-head"><h3>Soal B2: Jaringan 3 hidden layer (4, 3, 2)</h3><span class="pill">25 poin</span><span class="pill y">Week 9–10</span></div>
+  <div class="q">Data 10 sampel dengan fitur x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub> dan label y ∈ {0, 1}.
+    <ol type="a"><li>Gambar arsitekturnya: 3 hidden layer dengan node (4, 3, 2), ada bias di setiap layer.</li><li>Pilih 1 sampel sesuai digit terakhir NRP, lalu hitung prediksinya. Hidden layer memakai ReLU, output layer sigmoid. Bobot dan bias layer 1 semuanya 0,8; layer 4 semuanya 0,5; layer 2 dan 3 diberikan.</li><li>Hitung loss binary cross-entropy untuk sampel tersebut.</li></ol></div>
+
+  <h4>a. Arsitektur</h4>
+  <div class="fig" id="fig-arch"></div>
+  <div class="short"><b class="t">Inti jawaban</b>Input layer 3 node (x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) → hidden layer 1: 4 node ReLU → hidden layer 2: 3 node ReLU → hidden layer 3: 2 node ReLU → output layer: <b>1 node sigmoid</b>, karena labelnya biner (sesuai aturan output layer di Week 9). Setiap layer punya bias sendiri.</div>
+  <div class="note"><b class="t">Bonus kalau ditanya jumlah parameter:</b> (3×4 + 4) + (4×3 + 3) + (3×2 + 2) + (2×1 + 1) = 16 + 15 + 8 + 3 = <b>42</b> bobot dan bias.</div>
+
+  <h4>b. Hitung prediksi untuk sampelmu</h4>
+  <p>Cara baca notasi soal: w<sub>ij</sub><sup>[l]</sup> artinya bobot dari node i di layer l−1 ke node j di layer l. Langkahnya tetap sama: net, lalu out.</p>
+  <div class="note"><b class="t">Trik yang bikin cepat:</b> semua bobot dan bias layer 1 bernilai 0,8, jadi keempat node di hidden layer 1 pasti nilainya <b>sama</b>, yaitu ReLU(0,8(x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub>) + 0,8). Cukup hitung sekali.</div>
+  <div class="tool" id="sample-tool">
+    <h5>Pilih digit terakhir NRP-mu</h5>
+    <div class="row">
+      <label class="f">Digit terakhir NRP<select id="nrp">
+        <option value="1">1 → sampel 1</option><option value="2">2 → sampel 2</option><option value="3">3 → sampel 3</option>
+        <option value="4">4 → sampel 4</option><option value="5">5 → sampel 5</option><option value="6">6 → sampel 6</option>
+        <option value="7">7 → sampel 7</option><option value="8">8 → sampel 8</option><option value="9">9 → sampel 9</option>
+        <option value="10" selected>0 → sampel 10</option></select></label>
+    </div>
+    <div class="out" id="sample-out"></div>
+  </div>
+
+  <h4>c. Loss binary cross-entropy</h4>
+  <div class="calc">L = −[ y·ln ŷ + (1 − y)·ln(1 − ŷ) ]</div>
+  <p>Kalau y = 1, rumusnya tinggal L = −ln ŷ. Kalau y = 0, tinggal L = −ln(1 − ŷ). Hasil per sampel sudah muncul di kalkulator. Ringkasan untuk semua sampel:</p>
+  <div class="tbl-wrap"><table id="all-samples"></table></div>
+  <div class="note"><b class="t">Catatan asdos:</b> log di soal dibaca sebagai log natural (ln), sama seperti contoh BCE di Week 13. Perhatikan juga bahwa semua sampel menghasilkan ŷ &gt; 0,5, jadi model ini selalu menebak kelas 1. Makanya loss untuk sampel berlabel 0 jadi besar (sekitar 2), sedangkan yang berlabel 1 kecil (sekitar 0,1–0,2). Ini wajar karena bobotnya ditentukan soal, bukan hasil training.</div>
+</section>
+
+<section class="soal" id="b3">
+  <div class="soal-head"><h3>Soal B3: Konvolusi gambar RGB dengan 3 filter</h3><span class="pill">25 poin</span><span class="pill y">Week 12</span></div>
+  <div class="q">Gambar 4×4 dengan 3 channel (R, G, B) dan 3 filter 2×2: K1 = [[1, 0], [0, 1]], K2 = [[1, 1], [1, 1]], K3 = [[0, 2], [1, 0]]. Tanpa padding, stride 2. Hasil tiap channel dijumlahkan untuk setiap filter.</div>
+  <h4>Langkahnya</h4>
+  <ol class="steps">
+    <li><b>Ukuran output:</b> ⌊(4 − 2 + 0) / 2⌋ + 1 = 2. Setiap filter menghasilkan feature map 2×2.</li>
+    <li><b>Konvolusi per channel:</b> satu filter digeser di R, di G, dan di B secara terpisah. Karena stride 2, patch-nya tidak saling tumpang tindih: kiri atas, kanan atas, kiri bawah, kanan bawah.</li>
+    <li><b>Jumlahkan ketiga channel</b> di posisi yang sama, persis seperti slide Multiple Input Channels di Week 12.</li>
+    <li><b>Ulangi untuk K1, K2, K3.</b> Tiga filter berarti tiga feature map, atau satu tensor 2×2×3.</li>
+  </ol>
+  <div class="tool" id="rgb-tool">
+    <h5>Pilih filter, lalu klik sel hasil</h5>
+    <div class="row" style="margin-bottom:10px" id="kbtns"></div>
+    <div class="mats">
+      <div><div class="lab">R</div><div class="grid" id="gR" style="grid-template-columns:repeat(4,40px)"></div></div>
+      <div><div class="lab">G</div><div class="grid" id="gG" style="grid-template-columns:repeat(4,40px)"></div></div>
+      <div><div class="lab">B</div><div class="grid" id="gB" style="grid-template-columns:repeat(4,40px)"></div></div>
+      <div><div class="lab">Filter</div><div class="grid" id="gK" style="grid-template-columns:repeat(2,40px)"></div></div>
+      <div><div class="lab">Feature map (klik)</div><div class="grid" id="gO" style="grid-template-columns:repeat(2,40px)"></div></div>
+    </div>
+    <div class="calc out" id="rgb-explain"></div>
+  </div>
+  <div class="short"><b class="t">Inti jawaban</b>
+    Feature map K1 = [[5, 7], [8, 7]]<br>
+    Feature map K2 = [[12, 13], [16, 13]]<br>
+    Feature map K3 = [[11, 8], [13, 9]]</div>
+  <div class="note"><b class="t">Catatan asdos:</b> K2 isinya 1 semua, jadi hasilnya cukup jumlah 4 angka di patch. Pakai ini untuk mengecek hitunganmu. Kesalahan yang sering terjadi: lupa menjumlahkan ketiga channel, atau menggeser filter satu langkah padahal stride-nya 2.</div>
+</section>
+
+<section class="soal" id="b4">
+  <div class="soal-head"><h3>Soal B4: Many-to-many, many-to-one, one-to-many</h3><span class="pill">15 poin</span><span class="pill y">Week 13</span></div>
+  <div class="q">Gambarkan arsitektur RNN many-to-many, many-to-one, dan one-to-many. Kapan masing-masing dipakai, dan berikan contoh penerapannya.</div>
+  <p>Many-to-many dan many-to-one sudah dibahas di <a href="#a4">soal A4</a>. Tinggal tambah one-to-many:</p>
+  <div class="fig" id="fig-o2m"></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Jenis</th><th>Input → output</th><th>Kapan dipakai</th><th>Contoh</th></tr></thead>
+    <tbody>
+      <tr><td><b>One-to-many</b></td><td>1 input → urutan output</td><td>Dari satu masukan ingin dihasilkan deretan</td><td>Image captioning (1 gambar → kalimat), membuat musik atau teks dari satu kata awal</td></tr>
+      <tr><td><b>Many-to-one</b></td><td>Urutan input → 1 output</td><td>Ingin satu kesimpulan dari seluruh urutan</td><td>Sentimen ulasan, klasifikasi teks, prediksi 1 nilai berikutnya</td></tr>
+      <tr><td><b>Many-to-many</b></td><td>Urutan input → urutan output</td><td>Setiap posisi butuh label, atau output berupa urutan baru</td><td>POS tagging, NER, terjemahan, forecasting beberapa langkah</td></tr>
+    </tbody></table></div>
+  <div class="note"><b class="t">Catatan asdos:</b> gambar di lembar jawaban tidak perlu bagus. Yang dinilai: panah horizontal antar hidden state (memori yang dibawa), panah input di bawah, dan panah output di atas pada posisi yang tepat.</div>
+</section>
+
+<section class="soal" id="b5">
+  <div class="soal-head"><h3>Soal B5: Time series dengan MLP dan Random Forest</h3><span class="pill">25 poin</span><span class="pill y">Week 9 + 14</span></div>
+  <div class="q">Gambar kiri: data harian bertren naik. Gambar kanan: data per 10 menit selama 26 hari dengan pola naik-turun berulang.
+    <ol type="a"><li>MLP dengan input t, output Y<sub>t</sub>, 1 hidden layer 2 node sigmoid. Tulis persamaannya secara eksplisit.</li><li>Input t diganti lag Y<sub>t</sub> berdasarkan ARIMA(4,1,0). Variabel apa saja yang jadi input?</li><li>Input apa yang cocok untuk data gambar kanan?</li><li>Cari kesalahan script Random Forest dan perbaiki.</li><li>Tunjukkan MAPE tidak adil, kapan sMAPE undefined, dan perbaikannya.</li></ol></div>
+
+  <h4>a. Persamaan MLP dengan input t</h4>
+  <p>Pakai notasi feed-forward yang kalian kenal di Week 9. Ada 1 input (t), 2 hidden node sigmoid, dan 1 output linear karena ini regresi.</p>
+  <div class="calc">net(h₁) = W₁·t + b₁          Out(h₁) = g(net(h₁))
+net(h₂) = W₂·t + b₂          Out(h₂) = g(net(h₂))
+Ŷₜ = W₃·Out(h₁) + W₄·Out(h₂) + b₃</div>
+  <div class="short"><b class="t">Inti jawaban (bentuk eksplisit)</b>
+    <div class="calc" style="background:transparent;padding:4px 0">Yₜ = b₃ + W₃ · 1/(1 + e^−(W₁t + b₁)) + W₄ · 1/(1 + e^−(W₂t + b₂)) + εₜ</div>
+    Y<sub>t</sub> jadi fungsi nonlinier dari t karena t masuk lewat sigmoid.</div>
+  <div class="note"><b class="t">Catatan asdos:</b> di soal sigmoid ditulis 1/(1 + e<sup>x</sup>). Rumus sigmoid yang kita pakai di materi adalah 1/(1 + e<sup>−x</sup>). Tulis versi yang benar, dan boleh tambahkan catatan kecil soal ini.</div>
+
+  <h4>b. Input dari ARIMA(4,1,0)</h4>
+  <div class="short"><b class="t">Inti jawaban</b>ARIMA(4,1,0) artinya AR orde 4 pada data yang sudah di-differencing 1 kali: ΔY<sub>t</sub> bergantung pada ΔY<sub>t−1</sub>, …, ΔY<sub>t−4</sub>. Karena ΔY<sub>t</sub> = Y<sub>t</sub> − Y<sub>t−1</sub>, kalau dibuka lagi Y<sub>t</sub> bergantung pada <b>Y<sub>t−1</sub>, Y<sub>t−2</sub>, Y<sub>t−3</sub>, Y<sub>t−4</sub>, Y<sub>t−5</sub></b>. Lima lag ini jadi input MLP yang baru.</div>
+  <details><summary>Kenapa jadi 5 lag, bukan 4?</summary><div class="in">
+    <div class="calc">ΔYₜ = φ₁ΔYₜ₋₁ + φ₂ΔYₜ₋₂ + φ₃ΔYₜ₋₃ + φ₄ΔYₜ₋₄ + εₜ
+ΔYₜ₋₄ = Yₜ₋₄ − Yₜ₋₅    ← Yₜ₋₅ ikut muncul di sini</div>
+    Alternatif yang juga benar: target ΔY<sub>t</sub> dengan input ΔY<sub>t−1</sub> sampai ΔY<sub>t−4</sub>. Lalu hasil ramalannya dikembalikan ke skala asli dengan Ŷ<sub>t</sub> = Y<sub>t−1</sub> + ΔŶ<sub>t</sub>.</div></details>
+
+  <h4>c. Input untuk data per 10 menit</h4>
+  <p>Satu hari = 24 × 6 = <b>144 observasi</b>. Grafiknya naik-turun berulang setiap hari, jadi ada pola musiman harian dengan periode 144.</p>
+  <div class="short"><b class="t">Inti jawaban</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li><b>Lag dekat:</b> y<sub>t−1</sub>, y<sub>t−2</sub>, … untuk menangkap kondisi beberapa menit sebelumnya.</li>
+      <li><b>Lag musiman:</b> y<sub>t−144</sub> (jam yang sama kemarin), bisa ditambah y<sub>t−288</sub> (dua hari lalu).</li>
+      <li><b>Fitur kalender:</b> urutan slot 10 menit dalam sehari (1–144) atau jam, dan hari dalam minggu.</li>
+      <li><b>Rolling mean</b> beberapa periode sebelumnya, untuk melihat level terakhir.</li>
+    </ul></div>
+  <div class="note"><b class="t">Catatan asdos:</b> pilihan lag sebaiknya didukung ACF, seperti di Week 14. Untuk data ini ACF-nya pasti punya puncak di lag 144. Lag mingguan (1008) sebenarnya bisa, tapi datanya hanya 26 hari, jadi banyak baris awal yang hilang karena lag-nya kosong.</div>
+
+  <h4>d. Kesalahan pada script</h4>
+  <pre class="code">df = pd.DataFrame({"y": y})
+for lag in range(1, 5):
+    df[f"lag{lag}"] = df["y"].shift(lag)
+df = df.dropna()
+X = df[["lag1", "lag2", "lag3", "lag4"]]
+y_target = df["y"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y_target, test_size=0.2, random_state=123, <b style="color:#FF9C85">shuffle=True</b>)
+rf = RandomForestRegressor()
+rf.fit(X_train, y_train)
+y_pred = rf.predict(X_test)</pre>
+  <div class="short"><b class="t">Inti jawaban</b>
+    <ol style="margin:4px 0 0;padding-left:20px">
+      <li><b>shuffle=True</b> mengacak urutan waktu. Data masa depan masuk ke training dan data masa lalu jadi test, sehingga terjadi data leakage dan error-nya terlalu optimis. Data harus dibagi <b>berurutan</b>: 80% awal untuk training, 20% akhir untuk test.</li>
+      <li>Prediksi di X_test masih memakai <b>lag asli</b>. Kalau tujuannya meramal ke depan, nilai asli itu belum diketahui, jadi peramalan harus dilakukan <b>recursive</b> dengan hasil ramalan sebagai lag.</li>
+      <li>Belum ada <b>evaluasi</b> (MAE/RMSE/MAPE) dan belum dibandingkan dengan baseline (naive). Kalau mau tuning, pakai TimeSeriesSplit, bukan k-fold.</li>
+    </ol></div>
+  <details open><summary>Perbaikan kode</summary><div class="in">
+<pre class="code">df = pd.DataFrame({"y": y})
+for lag in range(1, 5):
+    df[f"lag{lag}"] = df["y"].shift(lag)   <span class="c"># lag cuma pakai data masa lalu</span>
+df = df.dropna()
+X, y_target = df[["lag1", "lag2", "lag3", "lag4"]], df["y"]
+
+<span class="c"># split berurutan, tanpa acak</span>
+n_train = int(len(df) * 0.8)
+X_train, X_test = X.iloc[:n_train], X.iloc[n_train:]
+y_train, y_test = y_target.iloc[:n_train], y_target.iloc[n_train:]
+
+<span class="c"># tuning pakai time series cv</span>
+tscv = TimeSeriesSplit(n_splits=5)
+grid = GridSearchCV(RandomForestRegressor(random_state=123), {"min_samples_leaf": [1, 3, 5]}, cv=tscv, scoring="neg_mean_absolute_error")
+rf = grid.fit(X_train, y_train).best_estimator_
+
+<span class="c"># evaluasi 1 langkah ke depan + bandingkan dengan naive</span>
+y_pred = rf.predict(X_test)
+print("mae rf   :", mean_absolute_error(y_test, y_pred))
+print("mae naive:", mean_absolute_error(y_test, X_test["lag1"]))
+
+<span class="c"># ramalan h langkah ke depan secara recursive</span>
+riwayat = list(y_target.iloc[-4:])
+ramalan = []
+for h in range(5):
+    x_baru = pd.DataFrame([riwayat[::-1][:4]], columns=X.columns)   <span class="c"># urutan lag1..lag4</span>
+    yhat = rf.predict(x_baru)[0]
+    ramalan.append(yhat)
+    riwayat.append(yhat)</pre>
+  Kalau soal mengizinkan pseudocode, cukup tulis tiga poin: split berurutan (shuffle=False), evaluasi dengan metrik, dan peramalan recursive.</div></details>
+
+  <h4>e. MAPE dan sMAPE</h4>
+  <p>MAPE = mean(|aktual − prediksi| / |aktual|). Masalahnya, penyebutnya hanya aktual.</p>
+  <div class="two">
+    <div class="card"><b class="t">Selisih sama, hukuman beda</b>
+      <div class="calc">A = 100, F = 150 → |−50|/100 = 50%
+A = 150, F = 100 → |50|/150 = 33,3%</div>
+      Dua-duanya meleset 50, tapi persentasenya beda.</div>
+    <div class="card"><b class="t">Under vs over-forecast</b>
+      <div class="calc">A = 100, F = 0   → 100% (maksimal)
+A = 100, F = 300 → 200% (tak terbatas)</div>
+      Ramalan terlalu rendah dihukum paling banyak 100%, ramalan terlalu tinggi bisa dihukum tanpa batas.</div>
+  </div>
+  <div class="short"><b class="t">Inti jawaban</b>MAPE tidak simetris: hukuman untuk ramalan kelebihan dan kekurangan tidak sama. sMAPE = mean(2|A − F| / (A + F)) menjadi <b>undefined saat A + F = 0</b>, misalnya A = F = 0, atau A = 5 dan F = −5. Perbaikannya: pakai nilai mutlak di penyebut, <b>2|A − F| / (|A| + |F|)</b>, dan untuk kasus A = F = 0 suku tersebut dianggap 0 (atau tambahkan ε kecil di penyebut).</div>
+  <div class="tool">
+    <h5>Kalkulator MAPE dan sMAPE untuk satu titik</h5>
+    <div class="row">
+      <label class="f">Aktual (A)<input type="number" step="any" id="ma" value="100"></label>
+      <label class="f">Prediksi (F)<input type="number" step="any" id="mf" value="150"></label>
+    </div>
+    <div class="err" id="m-err"></div>
+    <div class="calc out" id="m-out"></div>
+  </div>
+</section>
+
+<!-- ======================= LATIHAN ======================= -->
+<section class="soal" id="latihan">
+  <div class="soal-head"><h3>Latihan soal</h3><span class="pill y">Cek pemahaman</span></div>
+  <p>Kerjakan dulu, isi jawabannya, lalu klik Cek. Desimal boleh pakai koma atau titik.</p>
+  <ol class="quiz" id="quiz"></ol>
+</section>
+</main>
+</div>
+
+<button class="ghost theme-btn" id="theme-btn" aria-label="Ganti tema terang atau gelap">Tema</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{let s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',').replace('-','−')};
+const f1=v=>v.toFixed(1).replace('.',',');
+const NS='http://www.w3.org/2000/svg';
+function svg(w,h){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('width',w);s.setAttribute('role','img');return s}
+function el(p,tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!==undefined)e.textContent=txt;p.appendChild(e);return e}
+function defs(s){const d=el(s,'defs',{});const m=el(d,'marker',{id:'ah'+s.dataset.k,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});el(m,'path',{d:'M1 1L9 5L1 9z',fill:'var(--navy)'});return 'url(#ah'+s.dataset.k+')'}
+let skey=0;
+function newSvg(w,h,label){const s=svg(w,h);s.dataset.k=++skey;s.setAttribute('aria-label',label);return s}
+function line(s,x1,y1,x2,y2,mk,col='var(--navy)',wd=1.6,dash){const a={x1,y1,x2,y2,stroke:col,'stroke-width':wd};if(mk)a['marker-end']=mk;if(dash)a['stroke-dasharray']=dash;return el(s,'line',a)}
+function node(s,cx,cy,r,fill,txt,sub,tc='var(--ink)'){el(s,'circle',{cx,cy,r,fill,stroke:'var(--navy)','stroke-width':1.5});el(s,'text',{x:cx,y:sub?cy-3:cy+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:tc,'font-family':'var(--sans)'},txt);if(sub)el(s,'text',{x:cx,y:cy+14,'text-anchor':'middle','font-size':11.5,fill:tc,'font-family':'var(--mono)'},sub)}
+function rbox(s,x,y,w,h,fill,txt,tc='var(--ink)',fs=14){el(s,'rect',{x,y,width:w,height:h,rx:8,fill,stroke:'var(--navy)','stroke-width':1.3});el(s,'text',{x:x+w/2,y:y+h/2+5,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:tc,'font-family':'var(--sans)'},txt)}
+function tx(s,x,y,t,o={}){return el(s,'text',Object.assign({x,y,'font-size':13,fill:'var(--muted)','font-family':'var(--sans)'},o),t)}
+
+/* ---------- A1 neuron figure ---------- */
+(()=>{const s=newSvg(640,220,'Skema satu neuron');const mk=defs(s);
+ node(s,60,60,26,'var(--navy-tint)','X₁');node(s,60,160,26,'var(--navy-tint)','X₂');
+ node(s,250,110,40,'var(--yel-tint)','Σ','net');
+ rbox(s,360,85,100,50,'var(--navy-tint)','ReLU');
+ node(s,570,110,30,'var(--green-tint)','out');
+ line(s,86,66,212,100,mk);line(s,86,154,212,120,mk);
+ tx(s,130,70,'× w₁',{fill:'var(--navy)','font-weight':700});tx(s,130,165,'× w₂',{fill:'var(--navy)','font-weight':700});
+ node(s,250,195,18,'var(--surface)','b');line(s,250,177,250,152,mk);
+ line(s,290,110,358,110,mk);line(s,460,110,538,110,mk);
+ tx(s,295,100,'net');tx(s,470,100,'max(0, net)');
+ $('fig-neuron').appendChild(s)})();
+
+/* neuron tool */
+function neuron(){const v=['nx1','nx2','nw1','nw2','nb'].map(i=>parseFloat($(i).value));
+ if(v.some(isNaN)){$('nout').textContent='Isi semua kotak dengan angka.';return}
+ const [x1,x2,w1,w2,b]=v;const net=w1*x1+w2*x2+b;const out=Math.max(0,net);
+ $('nout').innerHTML=`net = ${fmt(w1)}·${fmt(x1)} + ${fmt(w2)}·${fmt(x2)} + ${fmt(b)} = <b>${fmt(net)}</b>\nout = max(0, ${fmt(net)}) = <span class="hl">${fmt(out)}</span>${net<0?'   ← net negatif, ReLU mengubahnya jadi 0':''}`}
+['nx1','nx2','nw1','nw2','nb'].forEach(i=>$(i).addEventListener('input',neuron));neuron();
+
+/* ---------- A2 ffnn figure ---------- */
+(()=>{const s=newSvg(720,330,'Jaringan feed-forward soal A2 dengan nilai out tiap neuron');const mk=defs(s);
+ const L=[[['X₁','2'],['X₂','3']],[['n1','0'],['n2','0,6'],['n3','2,0']],[['n4','0'],['n5','1,04']],[['n6','0,512']]];
+ const xs=[70,250,440,610],pos=[];
+ L.forEach((ly,i)=>{const n=ly.length;pos.push(ly.map((_,j)=>[xs[i],60+(j+0.5)*(240/n)]))});
+ for(let i=0;i<3;i++)pos[i].forEach(a=>pos[i+1].forEach(b=>line(s,a[0]+33,a[1],b[0]-35,b[1],mk,'var(--muted)',1.1)));
+ L.forEach((ly,i)=>ly.forEach((n,j)=>{const [x,y]=pos[i][j];const dead=n[1]==='0'&&i>0;node(s,x,y,33,i==0?'var(--navy-tint)':(dead?'var(--red-tint)':(i==3?'var(--green-tint)':'var(--yel-tint)')),n[0],'out '+n[1])}));
+ ['input','layer 1 (b = 0,1)','layer 2 (b = −0,3)','output (b = 0,2)'].forEach((t,i)=>tx(s,xs[i],320,t,{'text-anchor':'middle','font-weight':600}));
+ tx(s,700,40,'merah = mati (net < 0)',{'text-anchor':'end',fill:'var(--red)'});
+ $('fig-ffnn').appendChild(s)})();
+
+/* ---------- A3 conv tool ---------- */
+const K=[[1,0,-1],[1,0,-1],[1,0,-1]];
+let vRead=-2, selC=[0,0];
+const getA=()=>[[1,2,0,1,3,2],[4,1,1,0,vRead,1],[2,3,0,2,1,0],[1,1,3,1,0,2],[2,0,1,3,2,1],[0,1,2,1,0,3]];
+const convA=A=>{const C=[];for(let i=0;i<4;i++){C.push([]);for(let j=0;j<4;j++){let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=A[i+a][j+b]*K[a][b];C[i].push(s)}}return C};
+const tick=n=>n<0?'−'+Math.abs(n):''+n;
+function drawConv(){const A=getA(),C=convA(A);const [ci,cj]=selC;
+ $('gridA').innerHTML='';A.forEach((r,i)=>r.forEach((v,j)=>{const d=document.createElement('div');d.className='cell'+(i>=ci&&i<ci+3&&j>=cj&&j<cj+3?' p':'');d.textContent=tick(v);$('gridA').appendChild(d)}));
+ $('gridK').innerHTML='';K.forEach(r=>r.forEach(v=>{const d=document.createElement('div');d.className='cell';d.textContent=tick(v);$('gridK').appendChild(d)}));
+ $('gridC').innerHTML='';C.forEach((r,i)=>r.forEach((v,j)=>{const b=document.createElement('button');b.className='cell'+(i==ci&&j==cj?' sel':'');b.textContent=tick(v);b.setAttribute('aria-label',`hasil baris ${i+1} kolom ${j+1}`);b.onclick=()=>{selC=[i,j];drawConv()};$('gridC').appendChild(b)}));
+ const P=[];for(let a=0;a<3;a++)P.push(A[ci+a].slice(cj,cj+3));
+ const left=P.map(r=>r[0]),right=P.map(r=>r[2]);const L=left.reduce((x,y)=>x+y),R=right.reduce((x,y)=>x+y);
+ const terms=[];P.forEach((r,a)=>r.forEach((v,b)=>{if(K[a][b]!==0)terms.push(`(${tick(v)})(${tick(K[a][b])})`)}));
+ $('conv-explain').innerHTML=`sel baris ${ci+1} kolom ${cj+1}: patch A baris ${ci+1}–${ci+3}, kolom ${cj+1}–${cj+3}\n= ${terms.join(' + ')}   (kolom tengah dikali 0)\n= (${left.map(tick).join(' + ')}) − (${right.map(tick).join(' + ')}) = ${tick(L)} − ${tick(R)} = <span class="hl">${tick(C[ci][cj])}</span>`;
+ $('conv-ans').innerHTML='Hasil konvolusi 4×4 = '+C.map(r=>'['+r.map(tick).join(', ')+']').join(', ');
+ const blocks=[[0,0],[0,2],[2,0],[2,2]].map(([i,j])=>[C[i][j],C[i][j+1],C[i+1][j],C[i+1][j+1]]);
+ const mx=blocks.map(b=>Math.max(...b));
+ $('pool-calc').innerHTML=`kiri atas  : max(${blocks[0].map(tick).join(', ')}) = ${tick(mx[0])}\nkanan atas : max(${blocks[1].map(tick).join(', ')}) = ${tick(mx[1])}\nkiri bawah : max(${blocks[2].map(tick).join(', ')}) = ${tick(mx[2])}\nkanan bawah: max(${blocks[3].map(tick).join(', ')}) = ${tick(mx[3])}\n\nhasil max pooling = <span class="hl">[[${tick(mx[0])}, ${tick(mx[1])}], [${tick(mx[2])}, ${tick(mx[3])}]]</span>`;
+ $('flat-calc').innerHTML=`urutan slide Week 12 (kolom demi kolom): <span class="hl">[${[mx[0],mx[2],mx[1],mx[3]].map(tick).join(', ')}]</span>\nurutan Keras/numpy (baris demi baris)  : [${mx.map(tick).join(', ')}]`}
+function setV(v){vRead=v;$('v-neg').setAttribute('aria-pressed',v===-2);$('v-pos').setAttribute('aria-pressed',v===2);drawConv()}
+$('v-neg').onclick=()=>setV(-2);$('v-pos').onclick=()=>setV(2);drawConv();
+
+/* ---------- RNN diagrams ---------- */
+function rnnDiagram(id,cfgs){const W=Math.min(720,Math.max(380,cfgs.length*300));const s=newSvg(W,250,'Diagram arsitektur RNN');const mk=defs(s);
+ const pw=W/cfgs.length;
+ cfgs.forEach((c,p)=>{const n=c.inp.length;const cw=(pw-30)/n;const x0=p*pw+15;
+  tx(s,x0+(pw-30)/2,22,c.title,{'text-anchor':'middle','font-weight':700,fill:'var(--navy)','font-size':14});
+  for(let i=0;i<n;i++){const cx=x0+cw*i+cw/2;const bw=Math.min(44,cw*0.75);
+   rbox(s,cx-bw/2,105,bw,38,'var(--navy-tint)','h'+(i+1),'var(--ink)',13);
+   if(c.inp[i]){rbox(s,cx-bw/2,190,bw,34,'var(--surface)','x'+(i+1),'var(--ink)',13);line(s,cx,190,cx,145,mk)}
+   if(c.out[i]){rbox(s,cx-bw/2,38,bw,34,'var(--yel-tint)',c.out[i],'var(--ink)',13);line(s,cx,105,cx,74,mk)}
+   if(i<n-1)line(s,cx+bw/2,124,cx+cw-bw/2-2,124,mk,'var(--blue)',2)}
+  tx(s,x0+(pw-30)/2,245,c.note,{'text-anchor':'middle','font-size':12.5})});
+ $(id).appendChild(s)}
+rnnDiagram('fig-m2m',[{title:'Many-to-many (sama panjang)',inp:[1,1,1,1],out:['ŷ1','ŷ2','ŷ3','ŷ4'],note:'output di setiap time step'},
+  {title:'Many-to-many (encoder–decoder)',inp:[1,1,1,0,0],out:[0,0,0,'ŷ1','ŷ2'],note:'baca semua input, lalu keluarkan urutan'}]);
+rnnDiagram('fig-m2o',[{title:'Many-to-one',inp:[1,1,1,1],out:[0,0,0,'ŷ'],note:'output hanya dari h terakhir'}]);
+rnnDiagram('fig-o2m',[{title:'One-to-many',inp:[1,0,0,0],out:['ŷ1','ŷ2','ŷ3','ŷ4'],note:'1 input awal, output berurutan'}]);
+
+/* ---------- CV diagram ---------- */
+(()=>{const s=newSvg(700,250,'Perbandingan k-fold acak dan expanding window');
+ tx(s,10,22,'k-fold acak (salah untuk time series)',{'font-weight':700,fill:'var(--red)','font-size':14});
+ tx(s,360,22,'Expanding window (benar)',{'font-weight':700,fill:'var(--green)','font-size':14});
+ const kf=[[3,7],[0,5],[8,1],[6,2]];
+ for(let r=0;r<4;r++){for(let c=0;c<10;c++){const isT=kf[r].includes(c);el(s,'rect',{x:10+c*31,y:40+r*42,width:27,height:30,rx:5,fill:isT?'var(--yellow)':'var(--blue)'})}}
+ for(let r=0;r<4;r++){for(let c=0;c<10;c++){let f='var(--line)';if(c<5+r)f='var(--blue)';if(c==5+r)f='var(--yellow)';el(s,'rect',{x:360+c*31,y:40+r*42,width:27,height:30,rx:5,fill:f})}}
+ el(s,'rect',{x:10,y:222,width:16,height:14,rx:3,fill:'var(--blue)'});tx(s,32,234,'training');
+ el(s,'rect',{x:100,y:222,width:16,height:14,rx:3,fill:'var(--yellow)'});tx(s,122,234,'validasi');
+ tx(s,360,234,'validasi selalu sesudah training');
+ $('fig-cv').appendChild(s)})();
+
+/* ---------- recursive illustration ---------- */
+(()=>{const s=newSvg(700,230,'Ilustrasi ramalan recursive jangka panjang yang mendatar');const mk=defs(s);
+ const pts=[];for(let i=0;i<60;i++){pts.push([20+i*5,190-i*1.0-12*Math.sin(i/3)])}
+ el(s,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--navy)','stroke-width':2.2});
+ const last=pts[pts.length-1];const fc=[];for(let i=0;i<70;i++){fc.push([last[0]+i*5,last[1]-10*Math.exp(-i/8)*Math.sin(i/3)+ (i*0.05)])}
+ el(s,'polyline',{points:fc.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--yellow)','stroke-width':2.6,'stroke-dasharray':'6 4'});
+ const tr=[];for(let i=0;i<70;i++){tr.push([last[0]+i*5,last[1]-i*1.0-12*Math.sin((60+i)/3)+12*Math.sin(59/3)])}
+ el(s,'polyline',{points:tr.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--muted)','stroke-width':1.3,'stroke-dasharray':'2 4'});
+ line(s,last[0],20,last[0],210,null,'var(--line)',1.5);
+ tx(s,30,30,'data yang diketahui',{fill:'var(--navy)','font-weight':700});
+ tx(s,last[0]+10,30,'ramalan recursive',{fill:'var(--ink)','font-weight':700});
+ tx(s,560,fc[fc.length-1][1]+34,'makin jauh makin datar',{fill:'var(--ink)'});
+ tx(s,560,tr[tr.length-1][1]-26,'pola sebenarnya',{fill:'var(--muted)'});
+ $('fig-recursive').appendChild(s)})();
+
+/* ---------- B1 linear demo ---------- */
+function lin(){const x=parseFloat($('lx').value);if(isNaN(x)){$('lin-out').textContent='Isi x dengan angka.';return}
+ const h=2*x+1,y=3*h-1;$('lin-out').innerHTML=`h = 2(${fmt(x)}) + 1 = ${fmt(h)}\nŷ = 3(${fmt(h)}) − 1 = ${fmt(y)}\ncek dengan satu persamaan: 6(${fmt(x)}) + 2 = <span class="hl">${fmt(6*x+2)}</span>  ← sama persis`}
+$('lx').addEventListener('input',lin);lin();
+
+/* ---------- B2 architecture ---------- */
+(()=>{const s=newSvg(720,330,'Arsitektur 3-4-3-2-1 dengan bias');const mk=defs(s);
+ const sizes=[3,4,3,2,1],xs=[60,215,370,520,660],names=[['x₁','x₂','x₃'],['h₁','h₂','h₃','h₄'],['h₁','h₂','h₃'],['h₁','h₂'],['ŷ']];
+ const pos=sizes.map((n,i)=>Array.from({length:n},(_,j)=>[xs[i],40+(j+0.5)*(240/n)]));
+ for(let i=0;i<4;i++)pos[i].forEach(a=>pos[i+1].forEach(b=>line(s,a[0]+22,a[1],b[0]-24,b[1],null,'var(--muted)',0.9)));
+ for(let i=1;i<5;i++){const bx=(xs[i-1]+xs[i])/2;node(s,bx,300,13,'var(--surface)','1');pos[i].forEach(b=>line(s,bx,288,b[0]-20,b[1]+10,null,'var(--yellow)',0.9,'3 3'))}
+ pos.forEach((ly,i)=>ly.forEach((p,j)=>node(s,p[0],p[1],22,i==0?'var(--navy-tint)':(i==4?'var(--green-tint)':'var(--yel-tint)'),names[i][j])));
+ ['input','HL1 ReLU','HL2 ReLU','HL3 ReLU','output sigmoid'].forEach((t,i)=>tx(s,xs[i],20,t,{'text-anchor':'middle','font-weight':700,fill:'var(--navy)'}));
+ tx(s,20,325,'lingkaran "1" = bias tiap layer (garis putus-putus kuning)',{'font-size':12});
+ $('fig-arch').appendChild(s)})();
+
+/* ---------- B2 sample calculator ---------- */
+const SMP=[[2.1,0.5,1.3,0],[1.8,2.4,0.7,1],[3.2,1.1,2.5,0],[0.9,3.0,1.9,1],[2.7,0.8,2.2,0],[1.4,2.7,1.1,1],[3.5,0.6,2.9,0],[0.8,1.9,0.4,1],[2.3,2.1,1.6,0],[1.1,0.9,2.0,1]];
+const W2=[[-0.4,-0.1,0.2],[0.6,-0.4,0.7],[-0.3,0.5,-0.1],[0.1,-0.9,0.4]],B2=[0.2,-0.1,0.1];
+const W3=[[0.5,-0.2],[-0.3,0.8],[0.4,0.1]],B3=[0.3,-0.2];
+const relu=z=>Math.max(0,z),sig=z=>1/(1+Math.exp(-z));
+function forward(k){const [x1,x2,x3,y]=SMP[k];const S=x1+x2+x3;const n1=0.8*S+0.8;const a1=relu(n1);
+ const z2=[0,1,2].map(j=>B2[j]+a1*(W2[0][j]+W2[1][j]+W2[2][j]+W2[3][j]));const a2=z2.map(relu);
+ const z3=[0,1].map(j=>B3[j]+a2[0]*W3[0][j]+a2[1]*W3[1][j]+a2[2]*W3[2][j]);const a3=z3.map(relu);
+ const zo=0.5*(a3[0]+a3[1])+0.5;const yh=sig(zo);const L=-(y*Math.log(yh)+(1-y)*Math.log(1-yh));
+ return {x1,x2,x3,y,S,n1,a1,z2,a2,z3,a3,zo,yh,L}}
+function sample(){const k=parseInt($('nrp').value)-1;const r=forward(k);const f=v=>fmt(v,4);
+ const colsum=[0,1,2].map(j=>W2[0][j]+W2[1][j]+W2[2][j]+W2[3][j]);
+ $('sample-out').innerHTML=`<div class="calc">sampel ${k+1}: x = (${f1(r.x1)}; ${f1(r.x2)}; ${f1(r.x3)}), y = ${r.y}
+
+<b>hidden layer 1</b> (semua bobot & bias 0,8, jadi 4 node sama)
+net = 0,8(${f1(r.x1)} + ${f1(r.x2)} + ${f1(r.x3)}) + 0,8 = 0,8(${f1(r.S)}) + 0,8 = ${f(r.n1)}
+out h₁ = out h₂ = out h₃ = out h₄ = ReLU(${f(r.n1)}) = ${f(r.a1)}
+
+<b>hidden layer 2</b> (input keempat node sama, jadi cukup jumlahkan bobotnya per kolom)
+net₁ = 0,2 + ${f(r.a1)}(−0,4 + 0,6 − 0,3 + 0,1) = 0,2 + ${f(r.a1)}(${fmt(colsum[0],1)}) = ${f(r.z2[0])}  → out ${f(r.a2[0])}
+net₂ = −0,1 + ${f(r.a1)}(−0,1 − 0,4 + 0,5 − 0,9) = −0,1 + ${f(r.a1)}(${fmt(colsum[1],1)}) = ${f(r.z2[1])}  → out ${f(r.a2[1])}
+net₃ = 0,1 + ${f(r.a1)}(0,2 + 0,7 − 0,1 + 0,4) = 0,1 + ${f(r.a1)}(${fmt(colsum[2],1)}) = ${f(r.z2[2])}  → out ${f(r.a2[2])}
+
+<b>hidden layer 3</b>
+net₁ = 0,3 + 0,5(${f(r.a2[0])}) − 0,3(${f(r.a2[1])}) + 0,4(${f(r.a2[2])}) = ${f(r.z3[0])}  → out ${f(r.a3[0])}
+net₂ = −0,2 − 0,2(${f(r.a2[0])}) + 0,8(${f(r.a2[1])}) + 0,1(${f(r.a2[2])}) = ${f(r.z3[1])}  → out ${f(r.a3[1])}
+
+<b>output layer</b> (bobot & bias 0,5, aktivasi sigmoid)
+net = 0,5(${f(r.a3[0])}) + 0,5(${f(r.a3[1])}) + 0,5 = ${f(r.zo)}
+ŷ = 1 / (1 + e^−${f(r.zo)}) = <span class="hl">${f(r.yh)}</span>   → ${r.yh>=0.5?'≥ 0,5, diprediksi kelas 1':'< 0,5, diprediksi kelas 0'}
+
+<b>loss BCE</b> (y = ${r.y})
+L = ${r.y===1?`−ln(${f(r.yh)})`:`−ln(1 − ${f(r.yh)}) = −ln(${f(1-r.yh)})`} = <span class="hl">${f(r.L)}</span></div>`}
+$('nrp').addEventListener('change',sample);sample();
+(()=>{let h='<thead><tr><th>Sampel</th><th>x₁</th><th>x₂</th><th>x₃</th><th>y</th><th>out HL1</th><th>ŷ</th><th>Loss BCE</th></tr></thead><tbody>';
+ SMP.forEach((_,k)=>{const r=forward(k);h+=`<tr><td>${k+1}</td><td>${f1(r.x1)}</td><td>${f1(r.x2)}</td><td>${f1(r.x3)}</td><td>${r.y}</td><td>${fmt(r.a1,2)}</td><td>${fmt(r.yh,4)}</td><td>${fmt(r.L,4)}</td></tr>`});
+ $('all-samples').innerHTML=h+'</tbody>'})();
+
+/* ---------- B3 RGB tool ---------- */
+const CH={R:[[1,2,1,0],[0,1,2,1],[3,1,0,2],[1,2,1,0]],G:[[2,1,0,1],[1,0,2,2],[0,1,3,1],[2,1,0,1]],B:[[0,1,2,1],[2,1,0,1],[1,3,2,0],[0,1,2,1]]};
+const KS={K1:[[1,0],[0,1]],K2:[[1,1],[1,1]],K3:[[0,2],[1,0]]};
+let kSel='K1',oSel=[0,0];
+const c2=(M,Kk,i,j)=>M[2*i][2*j]*Kk[0][0]+M[2*i][2*j+1]*Kk[0][1]+M[2*i+1][2*j]*Kk[1][0]+M[2*i+1][2*j+1]*Kk[1][1];
+function drawRGB(){const Kk=KS[kSel];const [oi,oj]=oSel;
+ ['R','G','B'].forEach(c=>{const g=$('g'+c);g.innerHTML='';CH[c].forEach((r,i)=>r.forEach((v,j)=>{const d=document.createElement('div');d.className='cell'+(Math.floor(i/2)==oi&&Math.floor(j/2)==oj?' p':'');d.textContent=v;g.appendChild(d)}))});
+ $('gK').innerHTML='';Kk.forEach(r=>r.forEach(v=>{const d=document.createElement('div');d.className='cell';d.textContent=v;$('gK').appendChild(d)}));
+ $('gO').innerHTML='';for(let i=0;i<2;i++)for(let j=0;j<2;j++){const v=['R','G','B'].reduce((a,c)=>a+c2(CH[c],Kk,i,j),0);const b=document.createElement('button');b.className='cell'+(i==oi&&j==oj?' sel':'');b.textContent=v;b.setAttribute('aria-label',`feature map baris ${i+1} kolom ${j+1}`);b.onclick=()=>{oSel=[i,j];drawRGB()};$('gO').appendChild(b)}
+ const parts=['R','G','B'].map(c=>{const M=CH[c];const p=[M[2*oi][2*oj],M[2*oi][2*oj+1],M[2*oi+1][2*oj],M[2*oi+1][2*oj+1]];const kk=[Kk[0][0],Kk[0][1],Kk[1][0],Kk[1][1]];const v=c2(M,Kk,oi,oj);return {c,str:p.map((x,t)=>`${x}·${kk[t]}`).join(' + '),v}});
+ const tot=parts.reduce((a,p)=>a+p.v,0);
+ $('rgb-explain').innerHTML=parts.map(p=>`${p.c}: ${p.str} = ${p.v}`).join('\n')+`\njumlah ketiga channel = ${parts.map(p=>p.v).join(' + ')} = <span class="hl">${tot}</span>`}
+(()=>{Object.keys(KS).forEach(k=>{const b=document.createElement('button');b.className='ghost';b.textContent=k;b.setAttribute('aria-pressed',k===kSel);b.onclick=()=>{kSel=k;document.querySelectorAll('#kbtns button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===k));drawRGB()};$('kbtns').appendChild(b)})})();
+drawRGB();
+
+/* ---------- MAPE calc ---------- */
+function mape(){const A=parseFloat($('ma').value),F=parseFloat($('mf').value);
+ if(isNaN(A)||isNaN(F)){$('m-err').textContent='Isi aktual dan prediksi dengan angka.';$('m-out').textContent='';return}
+ $('m-err').textContent='';let s='';
+ s+= A===0?'MAPE   : undefined (aktual = 0, pembaginya nol)\n':`MAPE   : |${fmt(A)} − ${fmt(F)}| / |${fmt(A)}| = ${fmt(100*Math.abs(A-F)/Math.abs(A),2)}%\n`;
+ s+= (A+F)===0?'sMAPE  : <b>undefined</b> karena A + F = 0\n':`sMAPE  : 2|${fmt(A)} − ${fmt(F)}| / (${fmt(A)} + ${fmt(F)}) = ${fmt(100*2*Math.abs(A-F)/(A+F),2)}%\n`;
+ const den=Math.abs(A)+Math.abs(F);
+ s+= den===0?'sMAPE perbaikan: 0% (A = F = 0 dianggap tidak ada error)':`sMAPE perbaikan: 2|A − F| / (|A| + |F|) = <span class="hl">${fmt(100*2*Math.abs(A-F)/den,2)}%</span>`;
+ $('m-out').innerHTML=s}
+['ma','mf'].forEach(i=>$(i).addEventListener('input',mape));mape();
+
+/* ---------- quiz ---------- */
+const QZ=[
+ {q:'Satu neuron: x = (1, 2), w = (0,5; −0,5), b = 0,3, aktivasi ReLU. Berapa out-nya?',a:0,tol:0.001,why:'net = 0,5(1) − 0,5(2) + 0,3 = −0,2. Karena negatif, ReLU(−0,2) = 0.'},
+ {q:'Gambar 32×32, kernel 5×5, stride 2, padding 2. Berapa lebar output konvolusinya?',a:16,tol:0,why:'⌊(32 − 5 + 2·2) / 2⌋ + 1 = ⌊31/2⌋ + 1 = 15 + 1 = 16.'},
+ {q:'Max pooling 2×2 pada blok [[1, 3], [2, 0]]. Berapa hasilnya?',a:3,tol:0,why:'Max pooling mengambil angka terbesar di blok, yaitu 3.'},
+ {q:'Model sigmoid memprediksi ŷ = 0,8 untuk data berlabel y = 1. Berapa loss BCE-nya? (pakai ln, 4 desimal)',a:0.2231,tol:0.0006,why:'L = −ln(0,8) = 0,2231.'},
+ {q:'Aktual 50, prediksi 60. Berapa sMAPE versi perbaikan (dalam %, 2 desimal)?',a:18.18,tol:0.02,why:'2|50 − 60| / (|50| + |60|) = 20/110 = 18,18%.'}];
+(()=>{const ol=$('quiz');QZ.forEach((z,i)=>{const li=document.createElement('li');li.innerHTML=`<div>${z.q}</div><div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" id="qa${i}" aria-label="jawaban soal ${i+1}"><button id="qb${i}">Cek</button><button class="ghost" id="qs${i}">Lihat pembahasan</button></div><div class="err" id="qe${i}"></div><div class="res" id="qr${i}"></div>`;ol.appendChild(li);
+ $('qa'+i).addEventListener('input',()=>{$('qe'+i).textContent=''});
+ $('qb'+i).onclick=()=>{const raw=$('qa'+i).value.trim().replace(',','.');if(raw===''||isNaN(parseFloat(raw))){$('qe'+i).textContent='Isi jawaban berupa angka dulu.';$('qr'+i).textContent='';return}
+  const ok=Math.abs(parseFloat(raw)-z.a)<=z.tol;const r=$('qr'+i);r.className='res '+(ok?'good':'bad');r.textContent=ok?'Benar. '+z.why:'Belum tepat, coba hitung lagi atau klik Lihat pembahasan.'};
+ $('qs'+i).onclick=()=>{const r=$('qr'+i);r.className='res';r.textContent=z.why}})})();
+
+/* ---------- nav highlight ---------- */
+(()=>{const links=[...document.querySelectorAll('nav.side a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-30% 0px -60% 0px'});
+ document.querySelectorAll('section.soal').forEach(s=>io.observe(s))})();
+
+/* ---------- theme ---------- */
+$('theme-btn').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
+</script>
+</body>
+</html>
