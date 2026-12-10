@@ -201,7 +201,7 @@ sub,sup{line-height:0}
   <h4>b. Tujuan memakai ReLU</h4>
   <div class="short"><b class="t">Inti jawaban</b>ReLU memberi sifat <b>nonlinier</b> supaya jaringan bisa belajar pola yang tidak lurus. Hitungannya sederhana (cuma max(0, net)), dan untuk net positif turunannya selalu 1, jadi gradien tidak cepat mengecil saat backpropagation.</div>
   <ul>
-    <li><b>Menangkap pola nonlinier.</b> Tanpa fungsi aktivasi, berapa pun layer yang ditumpuk, hasilnya tetap kombinasi linear biasa. Ini dibahas lebih detail di soal B1.</li>
+    <li><b>Menangkap pola nonlinier.</b> Tanpa fungsi aktivasi, berapa pun layer yang ditumpuk, hasilnya tetap kombinasi linear biasa.</li>
     <li><b>Ringan dihitung.</b> Tidak ada eksponen seperti sigmoid atau tanh.</li>
     <li><b>Gradien tidak mudah hilang.</b> Turunan sigmoid maksimal 0,25, sedangkan turunan ReLU untuk net &gt; 0 adalah 1. Makanya di Week 9 disebutkan hidden layer umumnya memakai ReLU atau Leaky ReLU.</li>
   </ul>
@@ -219,9 +219,7 @@ sub,sup{line-height:0}
     Layer 2: (w<sub>1-4</sub>, w<sub>1-5</sub>, w<sub>2-4</sub>, w<sub>2-5</sub>, w<sub>3-4</sub>, w<sub>3-5</sub>) = (0,1; 0,3; −0,2; −0,1; 0,1; 0,7)<br>
     Layer 3: (w<sub>4-6</sub>, w<sub>5-6</sub>) = (0,5; 0,3)
     <ol type="a"><li>Hitung prediksi untuk X<sub>1</sub> = 2 dan X<sub>2</sub> = 3.</li><li>Model ini lebih cocok untuk regresi atau klasifikasi?</li></ol></div>
-
-  <div class="warn">Di soal tertulis "X<sub>1</sub> = 2 dan X<sub>1</sub> = 3". Itu salah ketik, maksudnya X<sub>2</sub> = 3. Tulis asumsi ini di lembar jawaban supaya penilai tahu.</div>
-
+  
   <h4>a. Hitung maju layer demi layer</h4>
   <p>Cara baca bobot: w<sub>12</sub> artinya dari X<sub>1</sub> ke n2, dan w<sub>3-5</sub> artinya dari n3 ke n5. Di setiap neuron, langkahnya selalu net dulu lalu out = ReLU(net).</p>
   <div class="fig" id="fig-ffnn"></div>
@@ -472,7 +470,7 @@ net(h₂) = W₂·t + b₂          Out(h₂) = g(net(h₂))
   <div class="short"><b class="t">Inti jawaban (bentuk eksplisit)</b>
     <div class="calc" style="background:transparent;padding:4px 0">Yₜ = b₃ + W₃ · 1/(1 + e^−(W₁t + b₁)) + W₄ · 1/(1 + e^−(W₂t + b₂)) + εₜ</div>
     Y<sub>t</sub> jadi fungsi nonlinier dari t karena t masuk lewat sigmoid.</div>
-  <div class="note"><b class="t">Catatan asdos:</b> di soal sigmoid ditulis 1/(1 + e<sup>x</sup>). Rumus sigmoid yang kita pakai di materi adalah 1/(1 + e<sup>−x</sup>). Tulis versi yang benar, dan boleh tambahkan catatan kecil soal ini.</div>
+  <div class="note"><b class="t">Catatan asdos: Rumus sigmoid yang kita pakai di materi adalah 1/(1 + e<sup>−x</sup>).</div>
 
   <h4>b. Input dari ARIMA(4,1,0)</h4>
   <div class="short"><b class="t">Inti jawaban</b>ARIMA(4,1,0) artinya AR orde 4 pada data yang sudah di-differencing 1 kali: ΔY<sub>t</sub> bergantung pada ΔY<sub>t−1</sub>, …, ΔY<sub>t−4</sub>. Karena ΔY<sub>t</sub> = Y<sub>t</sub> − Y<sub>t−1</sub>, kalau dibuka lagi Y<sub>t</sub> bergantung pada <b>Y<sub>t−1</sub>, Y<sub>t−2</sub>, Y<sub>t−3</sub>, Y<sub>t−4</sub>, Y<sub>t−5</sub></b>. Lima lag ini jadi input MLP yang baru.</div>
